@@ -1350,3 +1350,26 @@ foo; bar;
     (identifier))
   (expression_statement
     (identifier)))
+
+================================================================================
+Block indented more than 255 columns
+================================================================================
+
+if a:
+                                                                                                                                                                                                                                                                                                            if b:
+                                                                                                                                                                                                                                                                                                                                                                                                                c
+                                                                                                                                                                                                                                                                                                            d
+
+--------------------------------------------------------------------------------
+
+(module
+  (if_statement
+    condition: (identifier)
+    consequence: (block
+      (if_statement
+        condition: (identifier)
+        consequence: (block
+          (expression_statement
+            (identifier))))
+      (expression_statement
+        (identifier)))))

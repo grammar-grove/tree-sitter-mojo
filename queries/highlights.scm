@@ -1,3 +1,7 @@
+; Later patterns win, so the catch-all comes first
+
+(identifier) @variable
+
 ; Identifier naming conventions
 
 ((identifier) @constructor
@@ -28,9 +32,11 @@
 (function_definition
   name: (identifier) @function)
 
-(identifier) @variable
 (attribute attribute: (identifier) @property)
 (type (identifier) @type)
+
+(struct_definition
+  name: (identifier) @type)
 
 ; Literals
 
@@ -106,6 +112,7 @@
   "except"
   "exec"
   "finally"
+  "fn"
   "for"
   "from"
   "global"
@@ -117,6 +124,7 @@
   "print"
   "raise"
   "return"
+  "struct"
   "try"
   "while"
   "with"

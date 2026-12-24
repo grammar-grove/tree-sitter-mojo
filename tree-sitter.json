@@ -1,0 +1,24 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "mojo",
+      "camelcase": "Mojo",
+      "scope": "source.mojo",
+      "path": ".",
+      "file-types": ["mojo"],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^mojo$"
+    }
+  ],
+  "metadata": {
+    "version": "0.21.0",
+    "license": "MIT",
+    "description": "Mojo grammar for tree-sitter",
+    "authors": [{ "name": "Max Brunsfeld" }, { "name": "HerringtonDarkholme" }],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-mojo"
+    }
+  }
+}
