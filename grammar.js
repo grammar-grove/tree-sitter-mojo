@@ -107,6 +107,8 @@ module.exports = grammar({
         $.global_statement,
         $.nonlocal_statement,
         $.exec_statement,
+        $.alias_statement,
+        $.var_statement,
       ),
 
     import_statement: ($) => seq("import", $._import_list),
@@ -161,6 +163,26 @@ module.exports = grammar({
     break_statement: ($) => prec.left("break"),
     continue_statement: ($) => prec.left("continue"),
 
+    alias_statement: ($) =>
+      seq(
+        "alias",
+        field("name", $.identifier),
+        optional(field("type_parameters", $.type_parameters)),
+        choice(
+          seq(optional(seq(":", field("type", $.type))), "=", field("value", $._right_hand_side)),
+          // An associated alias that a trait requires has a type and no value.
+          seq(":", field("type", $.type)),
+        ),
+      ),
+
+    var_statement: ($) =>
+      seq(
+        "var",
+        field("left", $._left_hand_side),
+        optional(seq(":", field("type", $.type))),
+        optional(seq("=", field("right", $._right_hand_side))),
+      ),
+
     // Compound statements
 
     _compound_statement: ($) =>
@@ -173,6 +195,7 @@ module.exports = grammar({
         $.function_definition,
         $.class_definition,
         $.struct_definition,
+        $.trait_definition,
         $.decorated_definition,
         $.match_statement,
       ),
@@ -262,6 +285,7 @@ module.exports = grammar({
         optional("async"),
         choice("def", "fn"),
         field("name", $.identifier),
+        optional(field("type_parameters", $.type_parameters)),
         field("parameters", $.parameters),
         optional(seq("->", field("return_type", $.type))),
         ":",
@@ -294,10 +318,25 @@ module.exports = grammar({
       seq(
         "struct",
         field("name", $.identifier),
-        // todo: add generic list
+        optional(field("type_parameters", $.type_parameters)),
+        field("superclasses", optional($.argument_list)),
         ":",
         field("body", $._suite),
       ),
+
+    trait_definition: ($) =>
+      seq(
+        "trait",
+        field("name", $.identifier),
+        field("superclasses", optional($.argument_list)),
+        ":",
+        field("body", $._suite),
+      ),
+
+    // Compile-time parameters: `[T: Copyable, //, n: Int = 4]`. A `//` ends the inferred-only ones.
+    type_parameters: ($) => seq("[", commaSep1(choice($.parameter, $.infer_separator)), optional(","), "]"),
+
+    infer_separator: (_) => "//",
 
     parenthesized_list_splat: ($) =>
       prec(
@@ -324,7 +363,10 @@ module.exports = grammar({
       ),
 
     decorated_definition: ($) =>
-      seq(repeat1($.decorator), field("definition", choice($.class_definition, $.function_definition))),
+      seq(
+        repeat1($.decorator),
+        field("definition", choice($.class_definition, $.struct_definition, $.trait_definition, $.function_definition)),
+      ),
 
     decorator: ($) => seq("@", $.expression, $._newline),
 
@@ -547,7 +589,7 @@ module.exports = grammar({
         seq(
           field("value", $.primary_expression),
           "[",
-          commaSep1(field("subscript", choice($.expression, $.slice))),
+          commaSep1(field("subscript", choice($.expression, $.slice, $.keyword_argument))),
           optional(","),
           "]",
         ),

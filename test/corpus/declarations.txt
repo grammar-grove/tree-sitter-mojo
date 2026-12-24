@@ -1,0 +1,112 @@
+================================================================================
+Aliases, traits, variables and compile-time parameters
+================================================================================
+
+alias Width = 8
+
+trait Sized2(Copyable):
+    alias Unit: AnyType
+
+    fn size(self) -> Int:
+        ...
+
+@value
+struct Ring[T: Copyable & Movable, slots: Int = 4](Sized2):
+    var head: Int
+
+    fn peek[I: Indexer, //, safe: Bool = True](self, at: I) -> T:
+        var item = self.data[at]
+        return item
+
+var buffer: SIMD[type=Int8] = make()
+
+--------------------------------------------------------------------------------
+
+(module
+  (alias_statement
+    (identifier)
+    (integer))
+  (trait_definition
+    (identifier)
+    (argument_list
+      (identifier))
+    (block
+      (alias_statement
+        (identifier)
+        (type
+          (identifier)))
+      (function_definition
+        (identifier)
+        (parameters
+          (identifier))
+        (type
+          (identifier))
+        (block
+          (expression_statement
+            (ellipsis))))))
+  (decorated_definition
+    (decorator
+      (identifier))
+    (struct_definition
+      (identifier)
+      (type_parameters
+        (typed_parameter
+          (identifier)
+          (type
+            (binary_operator
+              (identifier)
+              (identifier))))
+        (typed_default_parameter
+          (identifier)
+          (type
+            (identifier))
+          (integer)))
+      (argument_list
+        (identifier))
+      (block
+        (var_statement
+          (identifier)
+          (type
+            (identifier)))
+        (function_definition
+          (identifier)
+          (type_parameters
+            (typed_parameter
+              (identifier)
+              (type
+                (identifier)))
+            (infer_separator)
+            (typed_default_parameter
+              (identifier)
+              (type
+                (identifier))
+              (true)))
+          (parameters
+            (identifier)
+            (typed_parameter
+              (identifier)
+              (type
+                (identifier))))
+          (type
+            (identifier))
+          (block
+            (var_statement
+              (identifier)
+              (subscript
+                (attribute
+                  (identifier)
+                  (identifier))
+                (identifier)))
+            (return_statement
+              (identifier)))))))
+  (var_statement
+    (identifier)
+    (type
+      (subscript
+        (identifier)
+        (keyword_argument
+          (identifier)
+          (identifier))))
+    (call
+      (identifier)
+      (argument_list))))

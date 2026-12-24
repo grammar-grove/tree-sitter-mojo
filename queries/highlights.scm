@@ -38,6 +38,12 @@
 (struct_definition
   name: (identifier) @type)
 
+(trait_definition
+  name: (identifier) @type)
+
+(alias_statement
+  name: (identifier) @constant)
+
 ; Literals
 
 [
@@ -125,6 +131,9 @@
   "raise"
   "return"
   "struct"
+  "trait"
+  "alias"
+  "var"
   "try"
   "while"
   "with"

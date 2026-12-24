@@ -2,12 +2,18 @@
 ; with `struct` and `fn`. Tags structs (classes), the functions and methods in them and top-level
 ; `fn` and `def` functions, plus calls and `from ... import` modules.
 ;
-; The grammar predates most of Mojo's declaration syntax and does not parse `alias`, `trait`,
-; `var` and `let` declarations, struct fields, compile-time parameter lists (`struct Box[T: ...]`,
-; `fn add[T: ...]`), trait conformance (`struct Circle(Shape)`), decorators on a struct, or argument
-; conventions (`out self`, `inout self`, `owned s`), so those forms, and constructors that need
-; `out self`, are not tagged. Mojo has no classes, so the Python `class` the grammar inherits is
-; not tagged either.
+; The grammar does not parse argument conventions (`out self`, `inout self`, `owned s`) or `raises`,
+; so those forms, and constructors that need `out self`, are not tagged. Mojo has no classes, so the
+; Python `class` the grammar inherits is not tagged either.
+
+; A trait and the methods it requires
+(trait_definition
+  name: (identifier) @name) @definition.interface
+
+(trait_definition
+  body: (block
+    (function_definition
+      name: (identifier) @name) @definition.method))
 
 ; `fn norm(self) -> Float64:` and `@staticmethod fn origin()` in a struct body
 (struct_definition
