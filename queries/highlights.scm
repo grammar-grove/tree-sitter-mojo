@@ -164,6 +164,7 @@
   "with"
   "yield"
   "match"
+  "__match"
   "case"
   "comptime"
   "guard"

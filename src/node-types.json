@@ -1598,7 +1598,7 @@
     "named": true,
     "fields": {
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -2305,7 +2305,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -2359,7 +2359,7 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -4287,6 +4287,10 @@
   },
   {
     "type": "__generator_type",
+    "named": false
+  },
+  {
+    "type": "__match",
     "named": false
   },
   {

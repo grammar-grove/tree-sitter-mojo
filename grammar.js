@@ -259,16 +259,19 @@ module.exports = grammar({
       seq(
         optional("comptime"),
         "if",
-        field("condition", $._condition),
+        $._condition_clauses,
         ":",
         field("consequence", $._suite),
         repeat(field("alternative", $.elif_clause)),
         optional(field("alternative", $.else_clause)),
       ),
 
-    elif_clause: ($) => seq("elif", field("condition", $._condition), ":", field("consequence", $._suite)),
+    elif_clause: ($) => seq("elif", $._condition_clauses, ":", field("consequence", $._suite)),
 
     else_clause: ($) => seq("else", ":", field("body", $._suite)),
+
+    // Deprecated `if first; second:`: a later clause may use what an earlier pattern bound.
+    _condition_clauses: ($) => sep1(field("condition", $._condition), SEMICOLON),
 
     _condition: ($) => choice($.expression, $.case_condition),
 
@@ -286,12 +289,13 @@ module.exports = grammar({
 
     // `guard condition else:` leaves the enclosing block when the condition fails.
     guard_statement: ($) =>
-      seq(optional("comptime"), "guard", field("condition", $._condition), "else", ":", field("body", $._suite)),
+      seq(optional("comptime"), "guard", $._condition_clauses, "else", ":", field("body", $._suite)),
 
     match_statement: ($) =>
       seq(
         optional("comptime"),
-        "match",
+        // `__match` is the deprecated spelling.
+        choice("match", "__match"),
         commaSep1(field("subject", choice($.expression, $.list_splat))),
         optional(","),
         ":",

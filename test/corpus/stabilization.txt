@@ -487,3 +487,59 @@ __mlir_region body(index: Int):
           (identifier))))
     (block
       (pass_statement))))
+
+================================================================================
+semicolon-separated clauses in if, elif and guard
+================================================================================
+if value; case var x = value:
+    pass
+elif a; b:
+    pass
+guard condition;
+  case .some(value) = x else:
+    return
+--------------------------------------------------------------------------------
+
+(module
+  (if_statement
+    (identifier)
+    (case_condition
+      (case_pattern
+        (identifier))
+      (identifier))
+    (block
+      (pass_statement))
+    (elif_clause
+      (identifier)
+      (identifier)
+      (block
+        (pass_statement))))
+  (guard_statement
+    (identifier)
+    (case_condition
+      (case_pattern
+        (call
+          (inferred_member
+            (identifier))
+          (argument_list
+            (identifier))))
+      (identifier))
+    (block
+      (return_statement))))
+
+================================================================================
+deprecated __match spelling
+================================================================================
+__match value:
+    case _:
+        pass
+--------------------------------------------------------------------------------
+
+(module
+  (match_statement
+    (identifier)
+    (case_clause
+      (case_pattern
+        (identifier))
+      (block
+        (pass_statement)))))
