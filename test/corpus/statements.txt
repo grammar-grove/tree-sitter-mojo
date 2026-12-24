@@ -774,9 +774,6 @@ async def d(a:str="default", b=c) -> None:
 Function definitions
 ================================================================================
 
-def e((a,b)):
-  return (a,b)
-
 def e(*list: str):
   pass
 
@@ -796,17 +793,6 @@ def h(*a):
 --------------------------------------------------------------------------------
 
 (module
-  (function_definition
-    name: (identifier)
-    parameters: (parameters
-      (tuple_pattern
-        (identifier)
-        (identifier)))
-    body: (block
-      (return_statement
-        (tuple
-          (identifier)
-          (identifier)))))
   (function_definition
     name: (identifier)
     parameters: (parameters

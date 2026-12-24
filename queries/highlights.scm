@@ -44,6 +44,30 @@
 (alias_statement
   name: (identifier) @constant)
 
+(union_definition
+  name: (identifier) @type)
+
+(enum_definition
+  name: (identifier) @type)
+
+(extension_definition
+  name: (identifier) @type)
+
+(inferred_member
+  attribute: (identifier) @property)
+
+; Effects of a function or function type
+(function_effect
+  [
+    "abi"
+    "capturing"
+    "escaping"
+    "thin"
+    "unified"
+    "register_passable"
+    "__accesses"
+  ] @keyword)
+
 ; Literals
 
 [
@@ -141,6 +165,15 @@
   "yield"
   "match"
   "case"
+  "comptime"
+  "guard"
+  "where"
+  "union"
+  "enum"
+  "imm"
+  "ref"
+  "__extension"
+  "__mlir_region"
 ] @keyword
 
 ; Argument conventions are keywords only in front of a parameter; elsewhere the words are names

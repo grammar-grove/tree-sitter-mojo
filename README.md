@@ -18,6 +18,12 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+- The deprecated semicolon-separated clauses of `if` and `guard` (`if first; second:`) are not parsed.
+- Inside the MLIR escape hatch, only `__mlir_region`, `__mlir_type`, `__mlir_attr` and `__mlir_op` as used by the
+  standard library parse; `__match` does not.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

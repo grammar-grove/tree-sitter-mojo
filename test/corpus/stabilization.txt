@@ -1,0 +1,489 @@
+================================================================================
+compile-time statements
+================================================================================
+
+comptime width: Int = 8
+comptime if width > 4:
+    comptime assert width % 2 == 0, "even"
+comptime for index in range(width):
+    pass
+comptime first, second = split()
+
+--------------------------------------------------------------------------------
+
+(module
+  (alias_statement
+    (identifier)
+    (type
+      (identifier))
+    (integer))
+  (if_statement
+    (comparison_operator
+      (identifier)
+      (integer))
+    (block
+      (assert_statement
+        (comparison_operator
+          (binary_operator
+            (identifier)
+            (integer))
+          (integer))
+        (string
+          (string_content)))))
+  (for_statement
+    (identifier)
+    (call
+      (identifier)
+      (argument_list
+        (identifier)))
+    (block
+      (pass_statement)))
+  (alias_statement
+    (pattern_list
+      (identifier)
+      (identifier))
+    (call
+      (identifier)
+      (argument_list))))
+
+================================================================================
+function types and effects
+================================================================================
+
+comptime Visit = def[n: Int](Int, mut String) raises capturing [_] -> None
+
+def apply(work: def(Int) thin abi("C") -> Int, out[space] result) raises Error {mut total, read limit^} -> Int:
+    pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (alias_statement
+    (identifier)
+    (function_type
+      (type_parameters
+        (typed_parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (identifier))
+      (convention_parameter
+        (argument_convention)
+        (identifier))
+      (raises_clause)
+      (function_effect
+        (identifier))
+      (type
+        (none))))
+  (function_definition
+    (identifier)
+    (parameters
+      (typed_parameter
+        (identifier)
+        (type
+          (function_type
+            (type
+              (identifier))
+            (function_effect)
+            (function_effect
+              (string
+                (string_content)))
+            (type
+              (identifier)))))
+      (convention_parameter
+        (argument_convention
+          (identifier))
+        (identifier)))
+    (raises_clause
+      (type
+        (identifier)))
+    (capture_list
+      (argument_convention)
+      (identifier)
+      (argument_convention)
+      (identifier))
+    (type
+      (identifier))
+    (block
+      (pass_statement))))
+
+================================================================================
+transfer operator and xor
+================================================================================
+
+keep(value^)
+mask = left ^ right
+other = owner.field^
+
+--------------------------------------------------------------------------------
+
+(module
+  (expression_statement
+    (call
+      (identifier)
+      (argument_list
+        (transfer_expression
+          (identifier)))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (binary_operator
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (transfer_expression
+        (attribute
+          (identifier)
+          (identifier))))))
+
+================================================================================
+inferred members and empty subscripts
+================================================================================
+
+kind = .float32
+pointer[] = pointer.offset(1)[]
+total = Coord[*shape]()
+text = data[byte=1:2]
+
+--------------------------------------------------------------------------------
+
+(module
+  (expression_statement
+    (assignment
+      (identifier)
+      (inferred_member
+        (identifier))))
+  (expression_statement
+    (assignment
+      (subscript
+        (identifier))
+      (subscript
+        (call
+          (attribute
+            (identifier)
+            (identifier))
+          (argument_list
+            (integer))))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (call
+        (subscript
+          (identifier)
+          (list_splat
+            (identifier)))
+        (argument_list))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (subscript
+        (identifier)
+        (keyword_argument
+          (identifier)
+          (slice
+            (integer)
+            (integer)))))))
+
+================================================================================
+pattern conditions
+================================================================================
+
+if case .some(found) = lookup(key):
+    pass
+while case (var head, 0) = pop():
+    pass
+guard case .some(ref item) = find() else:
+    return
+match value:
+    case == LIMIT:
+        pass
+    case var other if other > 0:
+        pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (if_statement
+    (case_condition
+      (case_pattern
+        (call
+          (inferred_member
+            (identifier))
+          (argument_list
+            (identifier))))
+      (call
+        (identifier)
+        (argument_list
+          (identifier))))
+    (block
+      (pass_statement)))
+  (while_statement
+    (case_condition
+      (case_pattern
+        (tuple
+          (binding_pattern
+            (identifier))
+          (integer)))
+      (call
+        (identifier)
+        (argument_list)))
+    (block
+      (pass_statement)))
+  (guard_statement
+    (case_condition
+      (case_pattern
+        (call
+          (inferred_member
+            (identifier))
+          (argument_list
+            (binding_pattern
+              (identifier)))))
+      (call
+        (identifier)
+        (argument_list)))
+    (block
+      (return_statement)))
+  (match_statement
+    (identifier)
+    (case_clause
+      (comparison_pattern
+        (identifier))
+      (block
+        (pass_statement)))
+    (case_clause
+      (case_pattern
+        (identifier))
+      (if_clause
+        (comparison_operator
+          (identifier)
+          (integer)))
+      (block
+        (pass_statement)))))
+
+================================================================================
+unions, enums, extensions and conformances
+================================================================================
+
+union Token(Copyable):
+    case end()
+    case word(String)
+
+enum Level:
+    case low
+
+__extension Token:
+    def size(self) -> Int:
+        pass
+
+struct Box[T: AnyType where conforms_to(T, Movable)](Movable where size > 0, not Copyable else "unique") where size > 0:
+    pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (union_definition
+    (identifier)
+    (argument_list
+      (identifier))
+    (block
+      (union_case
+        (identifier)
+        (argument_list))
+      (union_case
+        (identifier)
+        (argument_list
+          (identifier)))))
+  (enum_definition
+    (identifier)
+    (block
+      (union_case
+        (identifier))))
+  (extension_definition
+    (identifier)
+    (block
+      (function_definition
+        (identifier)
+        (parameters
+          (identifier))
+        (type
+          (identifier))
+        (block
+          (pass_statement)))))
+  (struct_definition
+    (identifier)
+    (type_parameters
+      (typed_parameter
+        (identifier)
+        (type
+          (identifier)))
+      (where_clause
+        (call
+          (identifier)
+          (argument_list
+            (identifier)
+            (identifier)))))
+    (argument_list
+      (conditional_conformance
+        (identifier)
+        (where_clause
+          (comparison_operator
+            (identifier)
+            (integer))))
+      (conditional_conformance
+        (not_operator
+          (identifier))
+        (string
+          (string_content))))
+    (where_clause
+      (comparison_operator
+        (identifier)
+        (integer)))
+    (block
+      (pass_statement))))
+
+================================================================================
+lambdas with typed parameters
+================================================================================
+
+read_at = lambda i {ref}: items[i]
+add = lambda (a: Int, b: Int) -> Int: a + b
+lazy = lambda [i](): values[i]
+
+--------------------------------------------------------------------------------
+
+(module
+  (expression_statement
+    (assignment
+      (identifier)
+      (lambda
+        (lambda_parameters
+          (identifier))
+        (capture_list
+          (argument_convention))
+        (subscript
+          (identifier)
+          (identifier)))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (lambda
+        (parameters
+          (typed_parameter
+            (identifier)
+            (type
+              (identifier)))
+          (typed_parameter
+            (identifier)
+            (type
+              (identifier))))
+        (type
+          (identifier))
+        (binary_operator
+          (identifier)
+          (identifier)))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (lambda
+        (type_parameters
+          (identifier))
+        (parameters)
+        (subscript
+          (identifier)
+          (identifier))))))
+
+================================================================================
+template strings, backtick names and calls named match
+================================================================================
+
+label = t"size={width}"
+kind = __mlir_type.`!kgen.string`
+match(value)
+imm = 1
+
+--------------------------------------------------------------------------------
+
+(module
+  (expression_statement
+    (assignment
+      (identifier)
+      (string
+        (string_content)
+        (interpolation
+          (identifier)))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (attribute
+        (identifier)
+        (identifier))))
+  (expression_statement
+    (call
+      (identifier)
+      (argument_list
+        (identifier))))
+  (expression_statement
+    (assignment
+      (identifier)
+      (integer))))
+
+================================================================================
+constrained declarations, decorators on fields and regions
+================================================================================
+
+comptime Value where Self.ready = Self.value
+
+@doc_hidden
+from std.math import sqrt
+
+struct Holder:
+    @legacy
+    var field: Int
+
+__mlir_region body(index: Int):
+    pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (alias_statement
+    (identifier)
+    (where_clause
+      (attribute
+        (identifier)
+        (identifier)))
+    (attribute
+      (identifier)
+      (identifier)))
+  (decorated_definition
+    (decorator
+      (identifier))
+    (import_from_statement
+      (dotted_name
+        (identifier)
+        (identifier))
+      (dotted_name
+        (identifier))))
+  (struct_definition
+    (identifier)
+    (block
+      (decorated_definition
+        (decorator
+          (identifier))
+        (block
+          (var_statement
+            (identifier)
+            (type
+              (identifier)))))))
+  (mlir_region_statement
+    (identifier)
+    (parameters
+      (typed_parameter
+        (identifier)
+        (type
+          (identifier))))
+    (block
+      (pass_statement))))

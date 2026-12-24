@@ -39,3 +39,13 @@
       (attribute
         attribute: (identifier) @name)
   ]) @reference.call
+
+(union_definition
+  name: (identifier) @name) @definition.class
+
+(enum_definition
+  name: (identifier) @name) @definition.enum
+
+; `comptime Width = 8` and the older `alias`
+(alias_statement
+  name: (identifier) @name) @definition.constant

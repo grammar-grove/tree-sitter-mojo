@@ -149,7 +149,7 @@ b"\x12\u12\U12\x13\N{WINKING FACE}"
   (expression_statement
     (string (string_content)))
   (expression_statement
-    (string (string_content)))
+    (identifier))
   (expression_statement
     (string (string_content
       (escape_sequence))))

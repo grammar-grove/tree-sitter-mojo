@@ -860,10 +860,9 @@ lambda (a, b): (a, b)
       (identifier)))
   (expression_statement
     (lambda
-      (lambda_parameters
-        (tuple_pattern
-          (identifier)
-          (identifier)))
+      (parameters
+        (identifier)
+        (identifier))
       (tuple
         (identifier)
         (identifier)))))

@@ -20,7 +20,6 @@ enum TokenType {
 enum {
     SINGLE_QUOTE = 1 << 0,
     DOUBLE_QUOTE = 1 << 1,
-    BACK_QUOTE = 1 << 2,
     RAW = 1 << 3,
     FORMAT = 1 << 4,
     TRIPLE = 1 << 5,
@@ -51,9 +50,6 @@ static int32_t end_character(uint8_t flags) {
     if (flags & DOUBLE_QUOTE) {
         return '"';
     }
-    if (flags & BACK_QUOTE) {
-        return '`';
-    }
     return 0;
 }
 
@@ -77,6 +73,13 @@ static bool scan_string(Scanner *scanner, TSLexer *lexer, bool *found) {
                 advance(lexer);
                 if (lexer->lookahead == end || lexer->lookahead == '\\') {
                     advance(lexer);
+                } else if (lexer->lookahead == '\r' || lexer->lookahead == '\n') {
+                    // A backslash continues even a raw string onto the next line. ~keep
+                    bool carriage_return = lexer->lookahead == '\r';
+                    advance(lexer);
+                    if (carriage_return && lexer->lookahead == '\n') {
+                        advance(lexer);
+                    }
                 }
                 continue;
             }
@@ -149,6 +152,8 @@ static bool scan_string_start(Scanner *scanner, TSLexer *lexer) {
             flags |= RAW;
         } else if (lexer->lookahead == 'b' || lexer->lookahead == 'B') {
             flags |= BYTES;
+        } else if (lexer->lookahead == 't' || lexer->lookahead == 'T') {
+            flags |= FORMAT;
         } else if (lexer->lookahead != 'u' && lexer->lookahead != 'U') {
             break;
         }
@@ -156,11 +161,8 @@ static bool scan_string_start(Scanner *scanner, TSLexer *lexer) {
     }
 
     int32_t quote = lexer->lookahead;
-    if (quote == '`') {
-        flags |= BACK_QUOTE;
-        advance(lexer);
-        lexer->mark_end(lexer);
-    } else if (quote == '\'' || quote == '"') {
+    // A backtick quotes a name, not a string.
+    if (quote == '\'' || quote == '"') {
         flags |= quote == '\'' ? SINGLE_QUOTE : DOUBLE_QUOTE;
         advance(lexer);
         lexer->mark_end(lexer);
