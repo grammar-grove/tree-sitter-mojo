@@ -129,6 +129,7 @@
   "pass"
   "print"
   "raise"
+  "raises"
   "return"
   "struct"
   "trait"
@@ -141,3 +142,17 @@
   "match"
   "case"
 ] @keyword
+
+; Argument conventions are keywords only in front of a parameter; elsewhere the words are names
+(argument_convention
+  [
+    "borrowed"
+    "deinit"
+    "inout"
+    "mut"
+    "out"
+    "owned"
+    "read"
+    "ref"
+    "var"
+  ] @keyword)

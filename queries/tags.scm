@@ -2,9 +2,7 @@
 ; with `struct` and `fn`. Tags structs (classes), the functions and methods in them and top-level
 ; `fn` and `def` functions, plus calls and `from ... import` modules.
 ;
-; The grammar does not parse argument conventions (`out self`, `inout self`, `owned s`) or `raises`,
-; so those forms, and constructors that need `out self`, are not tagged. Mojo has no classes, so the
-; Python `class` the grammar inherits is not tagged either.
+; Mojo has no classes, so the Python `class` the grammar inherits is not tagged.
 
 ; A trait and the methods it requires
 (trait_definition

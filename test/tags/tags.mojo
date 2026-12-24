@@ -25,3 +25,10 @@ def main():
     print(add(1, 2))
 #   ^ reference.call
 #         ^ reference.call
+
+
+struct Counter:
+#      ^ definition.class
+    fn __init__(out self, owned start: Int) raises:
+#      ^ definition.method
+        self.count = start

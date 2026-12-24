@@ -1,0 +1,251 @@
+================================================================================
+Argument conventions on parameters
+================================================================================
+
+struct Tally:
+    fn __init__(out self, owned seed: Int = 0):
+        pass
+
+    fn bump(mut self, inout other: Tally, read step: Int):
+        pass
+
+    fn drain(deinit self, borrowed source: Tally, var *rest: Int):
+        pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (struct_definition
+    (identifier)
+    (block
+      (function_definition
+        (identifier)
+        (parameters
+          (convention_parameter
+            (argument_convention)
+            (identifier))
+          (convention_parameter
+            (argument_convention)
+            (typed_default_parameter
+              (identifier)
+              (type
+                (identifier))
+              (integer))))
+        (block
+          (pass_statement)))
+      (function_definition
+        (identifier)
+        (parameters
+          (convention_parameter
+            (argument_convention)
+            (identifier))
+          (convention_parameter
+            (argument_convention)
+            (typed_parameter
+              (identifier)
+              (type
+                (identifier))))
+          (convention_parameter
+            (argument_convention)
+            (typed_parameter
+              (identifier)
+              (type
+                (identifier)))))
+        (block
+          (pass_statement)))
+      (function_definition
+        (identifier)
+        (parameters
+          (convention_parameter
+            (argument_convention)
+            (identifier))
+          (convention_parameter
+            (argument_convention)
+            (typed_parameter
+              (identifier)
+              (type
+                (identifier))))
+          (convention_parameter
+            (argument_convention)
+            (typed_parameter
+              (list_splat_pattern
+                (identifier))
+              (type
+                (identifier)))))
+        (block
+          (pass_statement))))))
+
+================================================================================
+Ref convention with an origin
+================================================================================
+
+fn pick[o: Origin](ref [o] left: Int, ref right: Int) -> ref [o] Int:
+    return left
+
+--------------------------------------------------------------------------------
+
+(module
+  (function_definition
+    (identifier)
+    (type_parameters
+      (typed_parameter
+        (identifier)
+        (type
+          (identifier))))
+    (parameters
+      (convention_parameter
+        (argument_convention
+          (identifier))
+        (typed_parameter
+          (identifier)
+          (type
+            (identifier))))
+      (convention_parameter
+        (argument_convention)
+        (typed_parameter
+          (identifier)
+          (type
+            (identifier)))))
+    (argument_convention
+      (identifier))
+    (type
+      (identifier))
+    (block
+      (return_statement
+        (identifier)))))
+
+================================================================================
+Convention words as ordinary names
+================================================================================
+
+def echo(read, mut: Int, out=1, owned: Int = 2) -> Int:
+    inout = read(mut)
+    return out.borrowed + owned
+
+fn flags[mut: Bool](value: Int):
+    pass
+
+check = lambda deinit: deinit
+
+--------------------------------------------------------------------------------
+
+(module
+  (function_definition
+    (identifier)
+    (parameters
+      (identifier)
+      (typed_parameter
+        (identifier)
+        (type
+          (identifier)))
+      (default_parameter
+        (identifier)
+        (integer))
+      (typed_default_parameter
+        (identifier)
+        (type
+          (identifier))
+        (integer)))
+    (type
+      (identifier))
+    (block
+      (expression_statement
+        (assignment
+          (identifier)
+          (call
+            (identifier)
+            (argument_list
+              (identifier)))))
+      (return_statement
+        (binary_operator
+          (attribute
+            (identifier)
+            (identifier))
+          (identifier)))))
+  (function_definition
+    (identifier)
+    (type_parameters
+      (typed_parameter
+        (identifier)
+        (type
+          (identifier))))
+    (parameters
+      (typed_parameter
+        (identifier)
+        (type
+          (identifier))))
+    (block
+      (pass_statement)))
+  (expression_statement
+    (assignment
+      (identifier)
+      (lambda
+        (lambda_parameters
+          (identifier))
+        (identifier)))))
+
+================================================================================
+Raising functions
+================================================================================
+
+fn open_box(mut self) raises -> Int:
+    return 1
+
+def close_box() raises:
+    pass
+
+fn check_box() raises BoxError -> Bool:
+    raises = True
+    return raises
+
+trait Box:
+    fn peek(self) raises:
+        ...
+
+--------------------------------------------------------------------------------
+
+(module
+  (function_definition
+    (identifier)
+    (parameters
+      (convention_parameter
+        (argument_convention)
+        (identifier)))
+    (raises_clause)
+    (type
+      (identifier))
+    (block
+      (return_statement
+        (integer))))
+  (function_definition
+    (identifier)
+    (parameters)
+    (raises_clause)
+    (block
+      (pass_statement)))
+  (function_definition
+    (identifier)
+    (parameters)
+    (raises_clause
+      (type
+        (identifier)))
+    (type
+      (identifier))
+    (block
+      (expression_statement
+        (assignment
+          (identifier)
+          (true)))
+      (return_statement
+        (identifier))))
+  (trait_definition
+    (identifier)
+    (block
+      (function_definition
+        (identifier)
+        (parameters
+          (identifier))
+        (raises_clause)
+        (block
+          (expression_statement
+            (ellipsis)))))))

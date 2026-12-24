@@ -77,6 +77,7 @@ module.exports = grammar({
     $._expressions,
     $._left_hand_side,
     $.keyword_identifier,
+    $._parameter_name,
   ],
 
   word: ($) => $.identifier,
@@ -287,10 +288,13 @@ module.exports = grammar({
         field("name", $.identifier),
         optional(field("type_parameters", $.type_parameters)),
         field("parameters", $.parameters),
-        optional(seq("->", field("return_type", $.type))),
+        optional($.raises_clause),
+        optional(seq("->", optional(alias($._ref_convention, $.argument_convention)), field("return_type", $.type))),
         ":",
         field("body", $._suite),
       ),
+
+    raises_clause: ($) => seq("raises", optional(field("type", $.type))),
 
     parameters: ($) => seq("(", optional($._parameters), ")"),
 
@@ -387,7 +391,8 @@ module.exports = grammar({
 
     parameter: ($) =>
       choice(
-        $.identifier,
+        $._parameter_name,
+        $.convention_parameter,
         $.typed_parameter,
         $.default_parameter,
         $.typed_default_parameter,
@@ -397,6 +402,29 @@ module.exports = grammar({
         $.positional_separator,
         $.dictionary_splat_pattern,
       ),
+
+    convention_parameter: ($) =>
+      seq(
+        field("convention", $.argument_convention),
+        choice(
+          $._parameter_name,
+          $.typed_parameter,
+          $.default_parameter,
+          $.typed_default_parameter,
+          $.list_splat_pattern,
+          $.dictionary_splat_pattern,
+        ),
+      ),
+
+    argument_convention: ($) => choice($._contextual_convention, "var", $._ref_convention),
+
+    // `ref` may name the origin it borrows from: `ref [origin] value: T`.
+    _ref_convention: ($) => prec.right(seq("ref", optional(seq("[", commaSep1($.expression), optional(","), "]")))),
+
+    // These are only conventions in front of a parameter name; elsewhere they are identifiers.
+    _contextual_convention: ($) => choice("read", "mut", "out", "owned", "inout", "borrowed", "deinit"),
+
+    _parameter_name: ($) => choice($.identifier, alias($._contextual_convention, $.identifier)),
 
     pattern: ($) =>
       choice(
@@ -413,12 +441,12 @@ module.exports = grammar({
 
     list_pattern: ($) => seq("[", optional($._patterns), "]"),
 
-    default_parameter: ($) => seq(field("name", $.identifier), "=", field("value", $.expression)),
+    default_parameter: ($) => seq(field("name", $._parameter_name), "=", field("value", $.expression)),
 
     typed_default_parameter: ($) =>
       prec(
         PREC.typed_parameter,
-        seq(field("name", $.identifier), ":", field("type", $.type), "=", field("value", $.expression)),
+        seq(field("name", $._parameter_name), ":", field("type", $.type), "=", field("value", $.expression)),
       ),
 
     list_splat_pattern: ($) => seq("*", choice($.identifier, $.keyword_identifier, $.subscript, $.attribute)),
@@ -611,7 +639,7 @@ module.exports = grammar({
     typed_parameter: ($) =>
       prec(
         PREC.typed_parameter,
-        seq(choice($.identifier, $.list_splat_pattern, $.dictionary_splat_pattern), ":", field("type", $.type)),
+        seq(choice($._parameter_name, $.list_splat_pattern, $.dictionary_splat_pattern), ":", field("type", $.type)),
       ),
 
     type: ($) => $.expression,
