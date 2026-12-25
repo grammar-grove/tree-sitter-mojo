@@ -28,3 +28,17 @@ a and b or c
 # ^ operator
 #     ^ variable
 #       ^ operator
+
+try:
+    pass
+except __as error:
+#      ^ keyword
+    pass
+
+__enum Level:
+# <- keyword
+    case low
+
+__union Shape:
+# <- keyword
+    case dot

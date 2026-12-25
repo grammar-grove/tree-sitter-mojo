@@ -129,6 +129,7 @@
 
 [
   "as"
+  "__as"
   "assert"
   "async"
   "await"
@@ -170,7 +171,9 @@
   "guard"
   "where"
   "union"
+  "__union"
   "enum"
+  "__enum"
   "imm"
   "ref"
   "__extension"
