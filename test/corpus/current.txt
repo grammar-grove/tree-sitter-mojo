@@ -122,3 +122,46 @@ comptime F = def (:Int) thin -> D
       (function_effect)
       (type
         (identifier)))))
+
+=====================
+Current: var and ref as names
+=====================
+
+var ref = 1
+var x = ref
+var y = ref[0]
+var a, b = var c, d = t
+match v:
+    case var ref:
+        pass
+
+---
+
+(module
+  (var_statement
+    (identifier)
+    (integer))
+  (var_statement
+    (identifier)
+    (identifier))
+  (var_statement
+    (identifier)
+    (subscript
+      (identifier)
+      (integer)))
+  (var_statement
+    (pattern_list
+      (identifier)
+      (identifier))
+    (var_statement
+      (pattern_list
+        (identifier)
+        (identifier))
+      (identifier)))
+  (match_statement
+    (identifier)
+    (case_clause
+      (case_pattern
+        (identifier))
+      (block
+        (pass_statement)))))

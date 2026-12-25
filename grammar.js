@@ -229,10 +229,30 @@ module.exports = grammar({
       seq(
         choice("var", "ref", "imm"),
         // A nested `var` or `ref` is redundant but accepted: `var ref a = var b = 1`.
-        field("left", choice($._left_hand_side, $.binding_pattern)),
+        field("left", choice($._left_hand_side, alias($._nested_binding, $.binding_pattern))),
         optional(seq(":", field("type", $.type))),
-        optional(seq("=", field("right", choice($._right_hand_side, $.var_statement)))),
+        optional(seq("=", field("right", choice($._right_hand_side, alias($._nested_var_statement, $.var_statement))))),
       ),
+
+    _nested_var_statement: ($) =>
+      seq(
+        choice("var", "ref"),
+        field(
+          "left",
+          choice($._binding_name, alias($._nested_binding, $.binding_pattern), alias($._name_list, $.pattern_list)),
+        ),
+        optional(seq(":", field("type", $.type))),
+        seq("=", field("right", choice($._right_hand_side, alias($._nested_var_statement, $.var_statement)))),
+      ),
+
+    // Names only, so that `var x = ref(a)` and `ref[0]` stay a call and a subscript.
+    _name_list: ($) => seq($._binding_name, repeat1(seq(",", $._binding_name))),
+
+    _nested_binding: ($) =>
+      seq(choice("var", "ref"), choice($._binding_name, alias($._nested_binding, $.binding_pattern))),
+
+    // `var` and `ref` are still names where nothing is left to bind: `var ref = 1`.
+    _binding_name: ($) => choice($.identifier, alias(choice("var", "ref"), $.identifier)),
 
     // Compound statements
 
@@ -286,7 +306,7 @@ module.exports = grammar({
     // `var name` or `ref name` inside a pattern binds what it matches.
     binding_pattern: ($) =>
       choice(
-        seq(choice("var", "ref"), $.identifier),
+        seq(choice("var", "ref"), $._binding_name),
         // A nested binding is redundant but accepted: `var ref name`.
         seq(choice("var", "ref"), $.binding_pattern),
         prec(PREC.call, seq(choice("var", "ref"), choice($.attribute, $.subscript))),
@@ -1139,6 +1159,7 @@ module.exports = grammar({
     keyword_identifier: ($) =>
       choice(
         prec(-3, alias(choice("print", "exec", "async", "await", "imm", "guard", "union", "enum"), $.identifier)),
+        prec(-3, alias(choice("var", "ref"), $.identifier)),
         // `match(value)` is a call: whether `match` opens a statement is known only at the `:`.
         prec.dynamic(-1, alias("match", $.identifier)),
       ),
