@@ -228,9 +228,10 @@ module.exports = grammar({
     var_statement: ($) =>
       seq(
         choice("var", "ref", "imm"),
-        field("left", $._left_hand_side),
+        // A nested `var` or `ref` is redundant but accepted: `var ref a = var b = 1`.
+        field("left", choice($._left_hand_side, $.binding_pattern)),
         optional(seq(":", field("type", $.type))),
-        optional(seq("=", field("right", $._right_hand_side))),
+        optional(seq("=", field("right", choice($._right_hand_side, $.var_statement)))),
       ),
 
     // Compound statements
@@ -276,7 +277,9 @@ module.exports = grammar({
     _condition: ($) => choice($.expression, $.case_condition),
 
     // `if case .some(value) = lookup():`
-    case_condition: ($) => seq("case", field("pattern", $._case_head), "=", field("value", $.expression)),
+    case_condition: ($) =>
+      // `if case == Int = T:` matches a compile-time value against a type or constant.
+      seq("case", field("pattern", choice($._case_head, $.comparison_pattern)), "=", field("value", $.expression)),
 
     _case_head: ($) => alias(choice($.expression, $.list_splat_pattern, $.binding_pattern), $.case_pattern),
 
@@ -284,6 +287,8 @@ module.exports = grammar({
     binding_pattern: ($) =>
       choice(
         seq(choice("var", "ref"), $.identifier),
+        // A nested binding is redundant but accepted: `var ref name`.
+        seq(choice("var", "ref"), $.binding_pattern),
         prec(PREC.call, seq(choice("var", "ref"), choice($.attribute, $.subscript))),
       ),
 
@@ -357,7 +362,12 @@ module.exports = grammar({
     except_clause: ($) =>
       seq(
         "except",
-        optional(choice(seq($.expression, optional(seq(choice("as", ","), $.expression))), seq("as", $.identifier))),
+        optional(
+          choice(
+            seq($.expression, optional(seq(choice("as", "__as", ","), $.expression))),
+            seq(choice("as", "__as"), $.identifier),
+          ),
+        ),
         ":",
         $._suite,
       ),
@@ -498,7 +508,11 @@ module.exports = grammar({
         $.positional_separator,
         $.default_parameter,
         $.typed_default_parameter,
+        alias($._unnamed_typed_parameter, $.typed_parameter),
       ),
+
+    // `def (:Int) -> Int` leaves the parameter unnamed.
+    _unnamed_typed_parameter: ($) => seq(":", field("type", $.type)),
 
     _unnamed_convention_parameter: ($) => seq(field("convention", $.argument_convention), $.type),
 
@@ -544,7 +558,8 @@ module.exports = grammar({
 
     union_definition: ($) =>
       seq(
-        "union",
+        // `__union` is the deprecated spelling.
+        choice("union", "__union"),
         field("name", $.identifier),
         optional(field("type_parameters", $.type_parameters)),
         field("superclasses", optional(alias($._conformance_list, $.argument_list))),
@@ -553,10 +568,18 @@ module.exports = grammar({
         field("body", alias($._union_body, $.block)),
       ),
 
-    _union_body: ($) => seq($._indent, repeat(choice($.union_case, $._statement)), $._dedent),
+    _union_body: ($) =>
+      // `enum Name: case only` declares its cases on the same line.
+      choice(seq($._indent, repeat(choice($.union_case, $._statement)), $._dedent), $.union_case),
 
     // `case word(String)` in a union.
-    union_case: ($) => seq("case", field("name", $.identifier), optional($.argument_list), $._newline),
+    union_case: ($) =>
+      seq(
+        "case",
+        field("name", $.identifier),
+        optional($.argument_list),
+        choice($._newline, seq(";", optional($._newline))),
+      ),
 
     // `__mlir_region name(arg: Type):` opens a region of an MLIR operation.
     mlir_region_statement: ($) =>
@@ -579,7 +602,8 @@ module.exports = grammar({
 
     enum_definition: ($) =>
       seq(
-        "enum",
+        // `__enum` is the deprecated spelling.
+        choice("enum", "__enum"),
         field("name", $.identifier),
         optional(field("type_parameters", $.type_parameters)),
         field("superclasses", optional(alias($._conformance_list, $.argument_list))),

@@ -1,0 +1,124 @@
+=====================
+Current: compile-time case conditions
+=====================
+
+comptime if case == Int = T:
+    pass
+
+---
+
+(module
+  (if_statement
+    (case_condition
+      (comparison_pattern
+        (identifier))
+      (identifier))
+    (block
+      (pass_statement))))
+
+=====================
+Current: deprecated spellings
+=====================
+
+try:
+    pass
+except __as error:
+    pass
+__enum Level:
+    case low
+__union Shape:
+    case dot
+
+---
+
+(module
+  (try_statement
+    (block
+      (pass_statement))
+    (except_clause
+      (identifier)
+      (block
+        (pass_statement))))
+  (enum_definition
+    (identifier)
+    (block
+      (union_case
+        (identifier))))
+  (union_definition
+    (identifier)
+    (block
+      (union_case
+        (identifier)))))
+
+=====================
+Current: one-line cases
+=====================
+
+enum OneLine: case only
+union Two:
+    case a(); case b(Int)
+
+---
+
+(module
+  (enum_definition
+    (identifier)
+    (block
+      (union_case
+        (identifier))))
+  (union_definition
+    (identifier)
+    (block
+      (union_case
+        (identifier)
+        (argument_list))
+      (union_case
+        (identifier)
+        (argument_list
+          (identifier))))))
+
+=====================
+Current: nested bindings
+=====================
+
+var ref a = var b = 1
+match v:
+    case var ref x:
+        pass
+
+---
+
+(module
+  (var_statement
+    (binding_pattern
+      (identifier))
+    (var_statement
+      (identifier)
+      (integer)))
+  (match_statement
+    (identifier)
+    (case_clause
+      (case_pattern
+        (binding_pattern
+          (identifier)))
+      (block
+        (pass_statement)))))
+
+=====================
+Current: unnamed parameter in a function type
+=====================
+
+comptime F = def (:Int) thin -> D
+
+---
+
+(module
+  (alias_statement
+    (identifier)
+    (function_type
+      (typed_parameter
+        (type
+          (identifier)))
+      (function_effect)
+      (type
+        (identifier)))))
